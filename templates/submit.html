@@ -1,75 +1,298 @@
 {% extends "base.html" %}
-{% block content %}
 
-<div class="page-header animate">
-    <div class="header-icon">📝</div>
-    <div>
-        <h2>Submit a Complaint</h2>
-        <p style="color: var(--text-muted); font-size:0.88rem; margin:0;">Fill in the details and we'll route it to the right department</p>
+{% block title %}Submit Complaint – MunCivic {% endblock %}
+
+{% block extra_head %}
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+    --gd:#0f3d26; --gk:#1a5c38; --gm:#2d8653; --gl:#4caf80;
+    --gf:#eaf4ee; --gg:rgba(45,134,83,0.15);
+    --gold:#f5c518; --tm:#0f2d1c; --mu:#5a7a65; --br:#d4e8da; --wh:#ffffff;
+    --cs:0 8px 40px rgba(15,61,38,0.12);
+}
+*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+body { background:var(--gf); font-family:'DM Sans',sans-serif; }
+
+.submit-page {
+    min-height:calc(100vh - 68px);
+    padding:2.5rem 1rem 3rem;
+    background:var(--gf);
+    display:flex; flex-direction:column; align-items:center;
+}
+.page-header { text-align:center; margin-bottom:1.8rem; width:100%; max-width:640px; }
+.page-icon {
+    width:60px; height:60px;
+    background:linear-gradient(135deg,var(--gm),var(--gk));
+    border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-size:1.6rem; margin:0 auto 14px;
+    box-shadow:0 4px 16px rgba(45,134,83,0.3);
+}
+.page-title { font-family:'Sora',sans-serif; font-size:1.65rem; font-weight:800; color:var(--gd); letter-spacing:-0.3px; margin-bottom:5px; }
+.page-sub { font-size:0.87rem; color:var(--mu); }
+.gold-bar { height:4px; width:48px; background:var(--gold); border-radius:20px; margin:12px auto 0; }
+
+.success-card {
+    display:flex; align-items:flex-start; gap:14px;
+    background:#f0fdf4; border:1px solid #bbf7d0; border-left:5px solid #22c55e;
+    border-radius:16px; padding:18px 22px;
+    width:100%; max-width:640px; margin-bottom:1.5rem;
+    animation:riseIn 0.4s ease-out both;
+}
+.success-icon { font-size:2rem; line-height:1; }
+.success-title { font-family:'Sora',sans-serif; font-weight:700; color:#166534; font-size:1rem; margin-bottom:4px; }
+.success-sub { font-size:0.82rem; color:#4b7a57; margin-bottom:12px; }
+.cid-box { display:flex; align-items:center; gap:12px; background:#fff; border:1px solid #bbf7d0; border-radius:10px; padding:10px 16px; width:fit-content; flex-wrap:wrap; }
+.cid-code { font-size:1.1rem; font-weight:700; color:#1a5c38; letter-spacing:2px; font-family:monospace; }
+.cid-copy-btn { background:none; border:1px solid #bbf7d0; border-radius:7px; padding:5px 12px; font-size:0.78rem; color:#166534; cursor:pointer; font-weight:600; transition:background 0.2s; }
+.cid-copy-btn:hover { background:#dcfce7; }
+.cid-track-btn { display:inline-flex; align-items:center; gap:6px; margin-top:12px; background:var(--gm); color:#fff !important; padding:9px 18px; border-radius:8px; font-size:0.82rem; font-weight:700; text-decoration:none; font-family:'Sora',sans-serif; transition:background 0.2s; }
+.cid-track-btn:hover { background:var(--gk); }
+
+.form-card { background:var(--wh); border-radius:24px; border:1px solid var(--br); padding:40px 44px; box-shadow:var(--cs); width:100%; max-width:640px; }
+
+.field-group { margin-bottom:20px; animation:riseIn 0.45s ease-out both; animation-delay:var(--delay,0s); }
+.field-label { display:flex; align-items:center; gap:6px; font-size:0.75rem; font-weight:700; color:var(--gk); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px; font-family:'Sora',sans-serif; }
+.field-input { width:100%; border:1.5px solid var(--br); border-radius:12px; padding:12px 15px; font-size:0.92rem; color:var(--tm); background:#f8fbf9; font-family:'DM Sans',sans-serif; outline:none; transition:border-color 0.2s,box-shadow 0.2s,background 0.2s; appearance:none; -webkit-appearance:none; }
+.field-input::placeholder { color:#a0b8a8; }
+.field-input:focus { border-color:var(--gm); background:#fff; box-shadow:0 0 0 4px var(--gg); }
+.field-select { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%232d8653' d='M6 8L1 3h10z'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 16px center; padding-right:40px; cursor:pointer; }
+.field-textarea { resize:vertical; min-height:110px; }
+
+#dropzone { border:2px dashed var(--br); border-radius:14px; padding:28px 20px; text-align:center; cursor:pointer; background:#f8fbf9; transition:all 0.25s ease; }
+#dropzone:hover { border-color:var(--gm); background:#f0f8f3; }
+.drop-icon { font-size:2.2rem; margin-bottom:8px; }
+.drop-title { font-weight:700; color:var(--tm); font-size:0.9rem; font-family:'Sora',sans-serif; }
+.drop-hint { font-size:0.74rem; color:var(--mu); margin-top:4px; }
+#img-preview { display:none; max-height:200px; border-radius:10px; margin:10px auto 0; border:3px solid var(--br); }
+
+.address-wrapper { position:relative; margin-bottom:10px; }
+.address-icon { position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--mu); font-size:0.95rem; pointer-events:none; }
+.address-input { padding-left:40px !important; }
+
+.gps-btn { width:100%; background:var(--gf); color:var(--gk); border:1.5px solid var(--br); border-radius:12px; padding:12px 16px; font-family:'Sora',sans-serif; font-size:0.85rem; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; transition:all 0.25s ease; }
+.gps-btn:hover { background:#dcf5e7; border-color:var(--gm); color:var(--gd); }
+.gps-status { text-align:center; margin-top:8px; font-size:0.78rem; color:var(--mu); min-height:18px; }
+
+.btn-submit { width:100%; background:linear-gradient(135deg,var(--gm) 0%,var(--gk) 100%); color:#fff; border:none; border-radius:12px; padding:14px; font-family:'Sora',sans-serif; font-size:0.88rem; font-weight:700; letter-spacing:0.8px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px; transition:all 0.25s ease; box-shadow:0 4px 18px rgba(26,92,56,0.3); margin-top:6px; }
+.btn-submit:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(26,92,56,0.38); background:linear-gradient(135deg,var(--gl) 0%,var(--gm) 100%); }
+
+/* AI */
+#ai-assistant-btn { position:fixed; bottom:28px; right:28px; width:72px; height:72px; background:linear-gradient(135deg,var(--gm),var(--gd)); border-radius:50%; color:white; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; z-index:2000; box-shadow:0 8px 24px rgba(15,61,38,0.3); border:2px solid rgba(255,255,255,0.2); transition:all 0.3s ease; }
+#ai-assistant-btn:hover { transform:scale(1.06) rotate(5deg); }
+.ai-icon { font-size:1.6rem; line-height:1; }
+#ai-assistant-btn small { font-size:0.58rem; font-weight:700; margin-top:2px; }
+.ai-card { position:fixed; bottom:112px; right:28px; width:320px; background:white; border-radius:20px; display:none; z-index:2001; overflow:hidden; box-shadow:var(--cs); border:1px solid var(--br); animation:riseIn 0.3s ease-out; }
+.ai-header { background:var(--gd); color:white; padding:14px 18px; display:flex; justify-content:space-between; align-items:center; }
+.ai-header-title { display:flex; align-items:center; gap:8px; }
+.ai-header-title h6 { margin:0; font-family:'Sora',sans-serif; font-size:0.88rem; font-weight:700; }
+.dot-online { width:8px; height:8px; background:#22c55e; border-radius:50%; box-shadow:0 0 8px #22c55e; }
+.btn-close-custom { background:none; border:none; color:white; font-size:1.1rem; cursor:pointer; opacity:0.7; }
+.ai-body { padding:18px; text-align:center; }
+.mode-selector { display:flex; gap:8px; margin-bottom:14px; }
+.mode-btn { flex:1; padding:9px 10px; border:1.5px solid var(--br); background:white; border-radius:8px; font-size:0.74rem; font-weight:700; color:var(--mu); cursor:pointer; transition:all 0.2s; }
+.mode-btn.active { background:var(--gm); color:white; border-color:var(--gm); }
+.ai-section { display:none; }
+.ai-section.active { display:block; }
+.ai-instruction { font-size:0.79rem; color:var(--mu); line-height:1.5; margin-bottom:14px; }
+.mic-section { display:flex; flex-direction:column; align-items:center; gap:10px; margin-bottom:14px; }
+.btn-mic { width:68px; height:68px; border-radius:50%; border:none; background:#ef4444; color:white; font-size:1.7rem; cursor:pointer; position:relative; z-index:5; transition:0.3s; }
+.btn-mic.recording { background:#b91c1c; }
+.pulse-ring { position:absolute; width:68px; height:68px; border-radius:50%; background:rgba(239,68,68,0.4); display:none; }
+.recording .pulse-ring { display:block; animation:pulse 1.5s infinite; }
+.image-upload-zone { border:2px dashed var(--br); border-radius:12px; padding:22px 14px; text-align:center; cursor:pointer; background:#f8fbf9; transition:all 0.25s; margin-bottom:14px; }
+.image-upload-zone:hover { border-color:var(--gm); background:#f0f8f3; }
+.upload-placeholder { display:flex; flex-direction:column; align-items:center; }
+.upload-icon { font-size:1.8rem; margin-bottom:7px; }
+.upload-title { font-weight:700; color:var(--tm); font-size:0.82rem; margin-bottom:3px; }
+.upload-hint { font-size:0.68rem; color:var(--mu); }
+.ai-result-view { text-align:left; background:var(--gf); padding:12px; border-radius:10px; border:1px solid var(--br); }
+.result-item { margin-bottom:10px; }
+.result-item label { display:block; font-size:0.6rem; font-weight:800; color:var(--gk); text-transform:uppercase; margin-bottom:3px; }
+.ai-badge { display:inline-block; background:var(--gm); color:white; padding:3px 10px; border-radius:50px; font-size:0.7rem; font-weight:700; }
+.ai-desc-text { font-size:0.74rem; color:var(--tm); margin:0; line-height:1.4; font-style:italic; }
+.btn-apply { width:100%; margin-top:10px; padding:9px; border:none; background:var(--gd); color:white; border-radius:8px; font-weight:700; font-size:0.74rem; cursor:pointer; transition:0.2s; }
+.btn-apply:hover { background:var(--gm); }
+
+@keyframes riseIn { from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);} }
+@keyframes rotate { 100%{transform:rotate(360deg);} }
+@keyframes pulse { 0%{transform:scale(1);opacity:1;}100%{transform:scale(2);opacity:0;} }
+.spin { animation:rotate 1.5s linear infinite; }
+
+@media(max-width:520px){ .form-card{padding:26px 20px;border-radius:18px;} .page-title{font-size:1.4rem;} }
+@media(max-width:380px){ .form-card{padding:20px 14px;} .ai-card{width:calc(100vw - 24px);right:12px;} #ai-assistant-btn{bottom:16px;right:16px;} }
+</style>
+{% endblock %}
+
+{% block content %}
+<meta http-equiv="Cache-Control" content="no-store">
+<div class="submit-page">
+
+    <div class="page-header">
+        <div class="page-icon">📝</div>
+        <div class="page-title">Submit a Complaint</div>
+        <div class="page-sub">Provide issue details and we'll route it to the right department</div>
+        <div class="gold-bar"></div>
+    </div>
+
+    {% if success_cid %}
+    <div class="success-card">
+        <div class="success-icon">✅</div>
+        <div>
+            <h5 class="success-title">Complaint Registered Successfully!</h5>
+            <p class="success-sub">Save your Complaint ID below. You'll need it to track your complaint.</p>
+            <div class="cid-box">
+                <code id="cmpId" class="cid-code">{{ success_cid }}</code>
+                <button type="button" class="cid-copy-btn" onclick="copyCid()"><i class="bi bi-clipboard"></i> Copy ID</button>
+            </div>
+            <a href="/track" class="cid-track-btn"><i class="bi bi-search"></i> Go to Track Page</a>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="form-card">
+        <form method="post" action="/submit" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="field-group" style="--delay:0.04s">
+                <label class="field-label"><i class="bi bi-person-fill"></i> Full Name</label>
+                <input class="field-input" name="name" placeholder="Enter your full name" required>
+            </div>
+
+            <div class="field-group" style="--delay:0.08s">
+                <label class="field-label"><i class="bi bi-phone-fill"></i> Mobile Number</label>
+                <input type="tel" class="field-input" name="mobile" placeholder="+91 XXXXX XXXXX" required>
+            </div>
+
+            <div class="field-group" style="--delay:0.12s">
+                <label class="field-label"><i class="bi bi-tag-fill"></i> Complaint Category</label>
+                <select class="field-input field-select" name="category" id="categorySelect" required>
+                    <option value="" disabled selected>Select a category</option>
+                    <option value="Garbage">🗑️ Garbage Collection</option>
+                    <option value="Road Damage">🚧 Road Damage</option>
+                    <option value="Streetlight">💡 Streetlight Issue</option>
+                    <option value="Water Supply">💧 Water Supply</option>
+                    <option value="Drainage">🌊 Drainage Problem</option>
+                    <option value="Mosquito">🦟 Mosquito Menace</option>
+                    <option value="Construction">🏗️ Illegal Construction</option>
+                    <option value="Encroachment">🏪 Footpath Encroachment</option>
+                    <option value="Hoardings">🖼️ Unauthorized Hoardings</option>
+                    <option value="Buildings">🏚️ Dangerous Buildings</option>
+                    <option value="Tree Cutting">🪓 Illegal Tree Cutting</option>
+                    <option value="Garden">🎡 Garden Maintenance</option>
+                    <option value="Air Pollution">💨 Air Pollution</option>
+                    <option value="Dead Animal">🐕 Dead Animal Removal</option>
+                    <option value="Toilet">🚻 Public Toilet Issues</option>
+                    <option value="Food Safety">🍲 Food Safety</option>
+                    <option value="Stray Cattle">🐄 Stray Cattle</option>
+                    <option value="Noise Pollution">📢 Noise Pollution</option>
+                    <option value="Manhole">🕳️ Missing Manhole Covers</option>
+                    <option value="Dog">🐕‍🦺 Stray Dog Menace</option>
+                    <option value="Tax">💳 Property Tax Issues</option>
+                    <option value="Fire">🔥 Fire Safety</option>
+                    <option value="other">❓ Other</option>
+                </select>
+            </div>
+
+            <div class="field-group" style="--delay:0.16s">
+                <label class="field-label"><i class="bi bi-chat-text-fill"></i> Complaint Description</label>
+                <textarea class="field-input field-textarea" name="description" id="descriptionText" rows="4"
+                          placeholder="Describe the issue in detail (location specifics, intensity, duration, etc.)" required></textarea>
+            </div>
+
+            <div class="field-group" style="--delay:0.2s">
+                <label class="field-label"><i class="bi bi-camera-fill"></i> Photo Evidence</label>
+                <div id="dropzone" onclick="document.getElementById('imgInput').click()">
+                    <div id="drop-placeholder">
+                        <div class="drop-icon">📸</div>
+                        <div class="drop-title">Click or Drag Photo Here</div>
+                        <div class="drop-hint">JPG, PNG, WEBP up to 5MB</div>
+                    </div>
+                    <img id="img-preview" src="" alt="Preview">
+                </div>
+                <input type="file" name="image" id="imgInput" accept="image/*" capture="camera" style="display:none" onchange="previewImage(event)">
+            </div>
+
+            <div class="field-group" style="--delay:0.24s">
+                <label class="field-label"><i class="bi bi-geo-alt-fill"></i> Incident Location</label>
+                <input type="hidden" name="latitude" id="lat-input">
+                <input type="hidden" name="longitude" id="lng-input">
+                <div class="address-wrapper">
+                    <span class="address-icon"><i class="bi bi-map"></i></span>
+                    <input class="field-input address-input" name="address" id="address-input" placeholder="Enter address or landmark manually...">
+                </div>
+                <button type="button" onclick="getLocation()" id="gps-btn" class="gps-btn">
+                    <i class="bi bi-crosshair2"></i> Auto-Detect My Location (GPS)
+                </button>
+                <div id="gps-status" class="gps-status"></div>
+            </div>
+
+            <div class="field-group" style="--delay:0.28s">
+                <button type="submit" class="btn-submit"><i class="bi bi-send-fill"></i> FILE OFFICIAL COMPLAINT</button>
+            </div>
+
+        </form>
     </div>
 </div>
 
-<div class="form-card animate-delay-1">
-    <form method="post">
-        <div class="mb-4">
-            <label class="form-label"><i class="bi bi-person"></i> &nbsp;Full Name</label>
-            <input class="form-control" name="name" placeholder="Enter your full name" required>
-        </div>
-        <div class="mb-4">
-            <label class="form-label"><i class="bi bi-tag"></i> &nbsp;Complaint Category</label>
-            <select class="form-select" name="category" required>
-                <option value="" disabled selected>Select a category</option>
-                <option value="Garbage">🗑️ Garbage Collection</option>
-                <option value="Road Damage">🚧 Road Damage</option>
-                <option value="Streetlight">💡 Streetlight Issue</option>
-                <option value="Water Supply">💧 Water Supply</option>
-                <option value="Drainage">🌊 Drainage Problem</option>
-            </select>
-        </div>
-        <div class="mb-4">
-            <label class="form-label"><i class="bi bi-flag"></i> &nbsp;Priority Level</label>
-            <div class="d-flex gap-3">
-                <label class="priority-option">
-                    <input type="radio" name="priority" value="Low" required>
-                    <span class="priority-btn low">🟢 Low</span>
-                </label>
-                <label class="priority-option">
-                    <input type="radio" name="priority" value="Medium">
-                    <span class="priority-btn medium">🟡 Medium</span>
-                </label>
-                <label class="priority-option">
-                    <input type="radio" name="priority" value="High">
-                    <span class="priority-btn high">🔴 High</span>
-                </label>
-            </div>
-        </div>
-        <div class="mb-4">
-            <label class="form-label"><i class="bi bi-chat-text"></i> &nbsp;Complaint Description</label>
-            <textarea class="form-control" name="description" rows="4" placeholder="Describe the issue in detail..." required></textarea>
-        </div>
-        <button type="submit" class="btn-submit">
-            <i class="bi bi-send"></i> Submit Complaint
-        </button>
-    </form>
+<!-- AI BUTTON -->
+<div id="ai-assistant-btn" onclick="toggleAIPanel()" title="AI Voice &amp; Image Assistant">
+    <span class="ai-icon">🤖</span><small>AI Help</small>
 </div>
 
-<style>
-    .priority-option input { display: none; }
-    .priority-btn {
-        display: inline-block;
-        padding: 8px 20px;
-        border-radius: 8px;
-        border: 2px solid #d0e8da;
-        cursor: pointer;
-        font-size: 0.88rem;
-        font-weight: 600;
-        transition: all 0.2s;
-        background: white;
-    }
-    .priority-option input:checked + .priority-btn.low { border-color: #16a34a; background: #dcfce7; color: #166534; }
-    .priority-option input:checked + .priority-btn.medium { border-color: #ca8a04; background: #fef9c3; color: #854d0e; }
-    .priority-option input:checked + .priority-btn.high { border-color: #dc2626; background: #fee2e2; color: #991b1b; }
-    .priority-btn:hover { border-color: var(--green-light); }
-</style>
+<!-- AI PANEL -->
+<div id="ai-panel" class="ai-card">
+    <div class="ai-header">
+        <div class="ai-header-title"><span class="dot-online"></span><h6>AI Complaint Assistant</h6></div>
+        <button onclick="toggleAIPanel()" class="btn-close-custom">✕</button>
+    </div>
+    <div class="ai-body">
+        <div class="mode-selector">
+            <button type="button" class="mode-btn active" onclick="switchMode('voice')" id="voice-mode-btn"><i class="bi bi-mic-fill"></i> Voice</button>
+            <button type="button" class="mode-btn" onclick="switchMode('image')" id="image-mode-btn"><i class="bi bi-image-fill"></i> Image</button>
+        </div>
+        <div id="voice-section" class="ai-section active">
+            <p id="ai-status" class="ai-instruction">Click the mic and describe the issue in Marathi, Hindi, or English.</p>
+            <div class="mic-section">
+                <button id="start-record" type="button" class="btn-mic"><i class="bi bi-mic-fill"></i><div class="pulse-ring"></div></button>
+                <audio id="audio-preview" controls style="display:none;width:100%;margin-top:10px;"></audio>
+                <button id="generate-audio-btn" style="display:none;" class="btn-apply">Generate Complaint</button>
+            </div>
+        </div>
+        <div id="image-section" class="ai-section">
+            <p class="ai-instruction" id="image-status">Upload a photo of the issue for AI analysis.</p>
+            <div id="image-upload-zone" class="image-upload-zone" onclick="document.getElementById('aiImageInput').click()">
+                <div class="upload-placeholder"><div class="upload-icon">📷</div><div class="upload-title">Click or Drag Image Here</div><div class="upload-hint">JPG, PNG, WEBP</div></div>
+                <img id="ai-image-preview" src="" alt="Preview" style="display:none;max-height:180px;border-radius:10px;">
+            </div>
+            <button id="generate-image-btn" style="display:none;" class="btn-apply">Generate Complaint</button>
+            <input type="file" id="aiImageInput"name="image" accept="image/*" style="display:none" onchange="handleAIImageUpload(event)">
+        </div>
+        <div id="ai-result" style="display:none;" class="ai-result-view">
+            <div class="result-item"><label>Detected Category</label><span id="detected-cat" class="ai-badge">-</span></div>
+            <div class="result-item"><label>English Summary</label><p id="detected-desc" class="ai-desc-text">-</p></div>
+            <button type="button" onclick="autoFillForm()" class="btn-apply"><i class="bi bi-magic"></i> Apply to Official Form</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
 
+{% block extra_scripts %}
+<script>
+document.addEventListener("DOMContentLoaded",()=>{
+window.copyCid=function(){const t=document.getElementById("cmpId").innerText,b=document.querySelector(".cid-copy-btn");navigator.clipboard.writeText(t).then(()=>{b.innerHTML='<i class="bi bi-check-lg"></i> Copied!';b.style.background='#dcfce7';b.style.color='#166534';b.style.borderColor='#86efac';setTimeout(()=>{b.innerHTML='<i class="bi bi-clipboard"></i> Copy ID';b.style.background=b.style.color=b.style.borderColor='';},2000);});};
+window.previewImage=function(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=(e)=>{const p=document.getElementById('img-preview'),pl=document.getElementById('drop-placeholder');p.src=e.target.result;p.style.display='block';if(pl)pl.style.display='none';};r.readAsDataURL(f);};
+window.getLocation=function(){const s=document.getElementById('gps-status'),b=document.getElementById('gps-btn'),a=document.getElementById('address-input');if(!navigator.geolocation){s.innerText="GPS not supported.";return;}b.innerHTML='<i class="bi bi-arrow-clockwise spin"></i> Detecting...';b.disabled=true;s.innerText="Fetching your location...";navigator.geolocation.getCurrentPosition(async(pos)=>{const lat=pos.coords.latitude,lng=pos.coords.longitude;document.getElementById('lat-input').value=lat;document.getElementById('lng-input').value=lng;try{s.innerText="📍 Coordinates found. Fetching address...";const res=await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`,{headers:{"Accept-Language":"en"}});const geo=await res.json();a.value=geo.display_name||`${lat.toFixed(5)},${lng.toFixed(5)}`;s.innerText="✅ Location & address filled automatically.";}catch(e){a.value=`${lat.toFixed(5)},${lng.toFixed(5)}`;s.innerText="✅ Location captured.";}b.innerHTML='<i class="bi bi-check-circle-fill"></i> Location Detected';b.disabled=false;},(err)=>{const m={1:"Permission denied.",2:"Position unavailable.",3:"Timed out."};s.innerText=m[err.code]||"Could not detect location.";b.innerHTML='<i class="bi bi-crosshair2"></i> Auto-Detect My Location (GPS)';b.disabled=false;},{enableHighAccuracy:true,timeout:15000,maximumAge:0});};
+let mediaRecorder,audioChunks=[],recordedAudioBlob=null,selectedImageFile=null;
+window.toggleAIPanel=function(){const p=document.getElementById('ai-panel');p.style.display=(p.style.display==='block')?'none':'block';};
+window.switchMode=function(m){['voice','image'].forEach(x=>{document.getElementById(x+'-mode-btn').classList.toggle('active',x===m);document.getElementById(x+'-section').classList.toggle('active',x===m);});document.getElementById('ai-result').style.display='none';document.getElementById('audio-preview').style.display='none';document.getElementById('generate-audio-btn').style.display='none';document.getElementById('generate-image-btn').style.display='none';};
+document.getElementById('start-record').onclick=async function(){const b=this;if(b.classList.contains('recording')){mediaRecorder.stop();b.classList.remove('recording');b.innerHTML='<i class="bi bi-mic-fill"></i><div class="pulse-ring"></div>';return;}try{const s=await navigator.mediaDevices.getUserMedia({audio:true});mediaRecorder=new MediaRecorder(s);audioChunks=[];mediaRecorder.ondataavailable=e=>audioChunks.push(e.data);mediaRecorder.onstop=()=>{recordedAudioBlob=new Blob(audioChunks,{type:mediaRecorder.mimeType||'audio/webm'});const u=URL.createObjectURL(recordedAudioBlob),ap=document.getElementById('audio-preview');ap.src=u;ap.style.display='block';document.getElementById('generate-audio-btn').style.display='block';document.getElementById('ai-status').innerText="Recording saved. Click 'Generate Complaint'.";};mediaRecorder.start();b.classList.add('recording');b.innerHTML='<i class="bi bi-stop-fill"></i><div class="pulse-ring"></div>';document.getElementById('ai-status').innerText="Recording... Click again to stop.";}catch(e){document.getElementById('ai-status').innerText="Microphone permission required.";}};
+document.getElementById('generate-audio-btn').onclick=async function(){if(!recordedAudioBlob)return;const s=document.getElementById('ai-status'),b=this;s.innerText="Analyzing voice...";b.disabled=true;b.innerText="Analyzing...";const fd=new FormData();fd.append('audio',recordedAudioBlob,'recording.webm');try{const csrfToken = document.querySelector('input[name="csrf_token"]').value; const r=await fetch('/analyse-complaint',{method:'POST',headers: { 'X-CSRFToken': csrfToken },body:fd}),d=await r.json();if(d.error)throw new Error(d.error);document.getElementById('ai-result').style.display='block';document.getElementById('detected-cat').innerText=d.category;document.getElementById('detected-desc').innerText=d.description;s.innerText="✅ Analysis complete!";}catch(e){s.innerText="❌ Error: "+e.message;}finally{b.disabled=false;b.innerText="Generate Complaint";}};
+window.handleAIImageUpload=function(e){const f=e.target.files[0];if(!f)return;selectedImageFile=f;const r=new FileReader();r.onload=(e)=>{const p=document.getElementById('ai-image-preview'),pl=document.querySelector('#image-upload-zone .upload-placeholder');p.src=e.target.result;p.style.display='block';if(pl)pl.style.display='none';};r.readAsDataURL(f);document.getElementById('generate-image-btn').style.display='block';};
+document.getElementById('generate-image-btn').onclick=async function(){if(!selectedImageFile)return;const s=document.getElementById('image-status'),b=this;s.innerText="Analyzing image...";b.disabled=true;b.innerText="Analyzing...";const fd=new FormData();fd.append('image',selectedImageFile);try{const csrfToken = document.querySelector('input[name="csrf_token"]').value; const r=await fetch('/analyse-complaint',{method:'POST',headers: { 'X-CSRFToken': csrfToken },body:fd}),d=await r.json();if(d.error)throw new Error(d.error);document.getElementById('ai-result').style.display='block';document.getElementById('detected-cat').innerText=d.category;document.getElementById('detected-desc').innerText=d.description;s.innerText="✅ Analysis complete!";}catch(e){s.innerText="❌ Error: "+e.message;}finally{b.disabled=false;b.innerText="Generate Complaint";}};
+window.autoFillForm=function(){const cs=document.getElementById('categorySelect'),dt=document.getElementById('descriptionText'),cat=document.getElementById('detected-cat').innerText.trim(),desc=document.getElementById('detected-desc').innerText.trim();if(cs&&cat){const m=Array.from(cs.options).find(o=>o.value.toLowerCase()===cat.toLowerCase());cs.value=m?m.value:"other";}if(dt&&desc)dt.value=desc;
+
+toggleAIPanel();const ft=document.querySelector('.form-card');if(ft)ft.scrollIntoView({behavior:'smooth',block:'start'});};
+});
+</script>
 {% endblock %}
